@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa de Barreras - Emprendimiento Juvenil Barranquilla</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%);
+            color: #1a1a1a;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            color: #185FA5;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            justify-content: center;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        
+        .color-micro {
+            background: #85B7EB;
+        }
+        
+        .color-meso {
+            background: #97C459;
+        }
+        
+        .color-macro {
+            background: #F0997B;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+        
+        .section-header:hover {
+            border-color: #185FA5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .section-header.micro {
+            border-left: 8px solid #85B7EB;
+            background: #f0f4fb;
+        }
+        
+        .section-header.meso {
+            border-left: 8px solid #97C459;
+            background: #f0f7e8;
+        }
+        
+        .section-header.macro {
+            border-left: 8px solid #F0997B;
+            background: #faf3f0;
+        }
+        
+        .section-number {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 18px;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .micro .section-number {
+            background: #85B7EB;
+        }
+        
+        .meso .section-number {
+            background: #97C459;
+        }
+        
+        .macro .section-number {
+            background: #F0997B;
+        }
+        
+        .section-title-group h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 0 0 4px 0;
+        }
+        
+        .section-title-group p {
+            font-size: 13px;
+            color: #666;
+            margin: 0;
+        }
+        
+        .barriers-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+            max-height: none;
+            opacity: 1;
+            transition: all 0.3s ease;
+        }
+        
+        .barriers-grid.collapsed {
+            display: none;
+        }
+        
+        .barrier-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .barrier-card:hover {
+            border-color: #185FA5;
+            background: #fafbfc;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .barrier-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .barrier-evidence {
+            font-size: 13px;
+            color: #555;
+            margin: 0;
+            line-height: 1.6;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            opacity: 0;
+        }
+        
+        .barrier-card.expanded .barrier-evidence {
+            max-height: 500px;
+            opacity: 1;
+            margin-top: 12px;
+        }
+        
+        .barrier-evidence strong {
+            color: #185FA5;
+            display: block;
+            margin-top: 8px;
+            margin-bottom: 4px;
+        }
+        
+        .barrier-evidence ul {
+            margin: 0;
+            padding-left: 20px;
+            list-style: none;
+        }
+        
+        .barrier-evidence li {
+            margin: 4px 0;
+        }
+        
+        .barrier-evidence li:before {
+            content: "• ";
+            color: #185FA5;
+            font-weight: bold;
+            margin-right: 6px;
+        }
+        
+        .footer-note {
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .section-header {
+                flex-wrap: wrap;
+            }
+            
+            .legend {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Barreras al emprendimiento juvenil</h1>
+            <p>Mapa interactivo de desconexiones y fragmentaciones en Barranquilla</p>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color color-micro"></div>
+                <span><strong>Nivel MICRO:</strong> Individual</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color color-meso"></div>
+                <span><strong>Nivel MESO:</strong> Ecosistema</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color color-macro"></div>
+                <span><strong>Nivel MACRO:</strong> Política</span>
+            </div>
+        </div>
+        
+        <!-- NIVEL MICRO -->
+        <div class="section">
+            <div class="section-header micro" onclick="toggleSection(this)">
+                <div class="section-number">1</div>
+                <div class="section-title-group">
+                    <h2>Nivel MICRO - Individual</h2>
+                    <p>Capacidades, recursos y decisiones del emprendedor</p>
+                </div>
+            </div>
+            
+            <div class="barriers-grid">
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">💰 Acceso a financiamiento</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        84.4% financia solo con ahorros personales. 13.5% recurre a crédito informal. Solo 12.6% tiene RUT; apenas 7% con registro mercantil.
+                        
+                        <strong>Barrera identificada:</strong>
+                        Desconexión de los JCP con líneas de financiamiento formal que SÍ existen. Los jóvenes no saben que existen, cómo acceder, o los requisitos les parecen inalcanzables sin intermediación.
+                        
+                        <strong>Lo que falta:</strong>
+                        Un puente entre los JCP y esos mecanismos. Claridad sobre dónde aplica cada uno. Acompañamiento en el proceso.
+                    </p>
+                </div>
+                
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">📚 Conocimientos y capacidades</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        54% solo tiene educación secundaria. Aprendizaje empírico predominante. Déficits críticos en múltiples áreas de gestión.
+                        
+                        <strong>Barrera identificada:</strong>
+                        Desconexión de los JCP con programas de formación integral que SÍ operan. Pero no son conocidos, tienen horarios inflexibles, o requieren prerequisitos que los JCP no tienen claros.
+                        
+                        <strong>Lo que falta:</strong>
+                        Visibilidad. Ruteo claro hacia formación según etapa. Flexibilidad en diseño.
+                    </p>
+                </div>
+                
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">😰 Barreras psicosociales y autoeficacia</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        Miedo al fracaso es barrera importante. Baja autoeficacia emprendedora, especialmente entre aspirantes. Narrativa cultural asocia emprendimiento con riesgo e inestabilidad.
+                        
+                        <strong>Barrera identificada:</strong>
+                        Desconexión de los JCP con mentores, referentes cercanos, y programas de resiliencia que SÍ existen. Pero los JCP en zonas vulnerables no acceden, no ven modelos que se parecen a ellos.
+                        
+                        <strong>Lo que falta:</strong>
+                        Aproximación hacia los JCP. Modelos visibles y cercanos. Mentoría continua.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- NIVEL MESO -->
+        <div class="section">
+            <div class="section-header meso" onclick="toggleSection(this)">
+                <div class="section-number">2</div>
+                <div class="section-title-group">
+                    <h2>Nivel MESO - Ecosistema local</h2>
+                    <p>Infraestructura, redes, mercados y gobernanza</p>
+                </div>
+            </div>
+            
+            <div class="barriers-grid">
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">🤝 Inaccesibilidad a redes y articulación</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        95% no pertenece a redes de negocios. 100% desconoce organizaciones de apoyo. Solo 5% en asociaciones. Brecha entre "ecosistema diseñado" y "ecosistema vivido".
+                        
+                        <strong>Barrera identificada:</strong>
+                        Fragmentación + invisibilidad de oferta. Los actores existen. Pero no conversan entre sí. No hay nodo articulador. No existe ruta clara.
+                        
+                        <strong>Lo que falta:</strong>
+                        Un actor o mecanismo que centralice, ordene, visibilice y conecte la oferta.
+                    </p>
+                </div>
+                
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">🌐 Brechas digitales y tecnológicas</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        Solo 25% de aspirantes y 45% de activos tienen internet en casa. Uso recreativo, no comercial. Dificultad para monetizar plataformas digitales.
+                        
+                        <strong>Barrera identificada:</strong>
+                        Desconexión de los JCP con espacios físicos con conectividad que SÍ existen pero están en zona centro/norte. Desconexión con formación que ofrecen instituciones pero no llega a barrios.
+                        
+                        <strong>Lo que falta:</strong>
+                        Hubs barriales con conectividad subsidiada. Formación adaptada a realidades de micro-negocios. Acompañamiento en adopción de plataformas.
+                    </p>
+                </div>
+                
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">🏘️ Dependencia del barrio como único mercado</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        55% opera desde su vivienda. Clientes son familia, amigos, barrio. Sin crecimiento geográfico = sin escalamiento.
+                        
+                        <strong>Barrera identificada:</strong>
+                        Desconexión de los JCP con redes, espacios, y canales de distribución que SÍ existen. Pero los jóvenes no saben dónde, cuándo, cómo participar.
+                        
+                        <strong>Lo que falta:</strong>
+                        Información sobre dónde participar. Subsidio de transporte. Ferias itinerantes. Conexión con compradores.
+                    </p>
+                </div>
+                
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">⚠️ Inseguridad, violencia y extorsión</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        99.2% identifica violencia/extorsión como amenaza directa. Especialmente al crecer. Miedo a que formalizar = ser visible = ser extorsionado.
+                        
+                        <strong>Barrera identificada:</strong>
+                        Desconexión entre actores: Existen órganos de seguridad, pero no hay protocolos visibles para micro-negocios. Existen actores económicos, pero no dialogan con seguridad. No hay pactos público-privados claros contra extorsión.
+                        
+                        <strong>Lo que falta:</strong>
+                        Coordinación entre actores de seguridad, economía y comunidad. Protocolos visibles. Pactos contra cobros ilegales.
+                    </p>
+                </div>
+                
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">🔗 Gobernanza y articulación débil</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        Oferta fragmentada. Cada actor opera con lógica propia. Programas aislados sin continuidad. Métricas inconexas. No hay nodo articulador.
+                        
+                        <strong>Barrera identificada:</strong>
+                        Fragmentación estructural del ecosistema. La oferta existe pero no hay gobernanza. Un joven pasa por capacitación pero no sabe cómo acceder a crédito después. Cada actor reporta sus propios números sin visibilidad de dónde está el joven.
+                        
+                        <strong>Lo que falta:</strong>
+                        Un mecanismo de gobernanza. Una institución que sea nodo articulador metropolitano.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- NIVEL MACRO -->
+        <div class="section">
+            <div class="section-header macro" onclick="toggleSection(this)">
+                <div class="section-number">3</div>
+                <div class="section-title-group">
+                    <h2>Nivel MACRO - Política y cultura</h2>
+                    <p>Narrativa pública, regulación e instituciones</p>
+                </div>
+            </div>
+            
+            <div class="barriers-grid">
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">📢 Estigma cultural y narrativa pública</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        Emprendimiento visto como riesgo vs. opción segura. Narrativa pública en start-ups tech, no micro-negocios. Presión familiar a empleos formales.
+                        
+                        <strong>Barrera identificada:</strong>
+                        Invisibilidad del emprendimiento barrial. Existe oferta, pero medios no visibilizan historias locales. Instituciones públicas no comunican que emprender es viable. Falta de referentes cercanos.
+                        
+                        <strong>Lo que falta:</strong>
+                        Campaña de comunicación. Visibilidad de historias locales. Cambio en narrativa desde instituciones.
+                    </p>
+                </div>
+                
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">📋 Tramitología compleja y desinformación</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        63% no sabe si está registrado. Trámites percibidos como "muy complejos". Miedo a que formalizar = visibilidad = extorsión.
+                        
+                        <strong>Barrera identificada:</strong>
+                        Desconexión de los JCP con información clara. Ventanillas únicas digitales existen pero no son conocidas. SENA, cámaras, ONG ofrecen asesoramiento pero no llega a barrios. Miedo legítimo a extorsión post-formalización sin protocolos visibles.
+                        
+                        <strong>Lo que falta:</strong>
+                        Campaña de información. Acceso simplificado. Claridad sobre protección post-formalización.
+                    </p>
+                </div>
+                
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">🚫 Desconfianza institucional</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        Desconfianza en actores públicos y privados. Miedo a denuncias por extorsión sin seguimiento. Falta claridad sobre "a quién acudo".
+                        
+                        <strong>Barrera identificada:</strong>
+                        Desconexión entre instituciones de seguridad, económicas, y comunitarias. No hay pactos públicos visibles contra extorsión. No hay protocolos de denuncia que funcionen. No hay comunicación clara sobre rutas de protección.
+                        
+                        <strong>Lo que falta:</strong>
+                        Pactos público-privados. Protocolos de protección. Confianza reconstructuida mediante acciones concretas.
+                    </p>
+                </div>
+                
+                <div class="barrier-card" onclick="toggleCard(event)">
+                    <p class="barrier-title">🎯 Diseño de programas desalineado</p>
+                    <p class="barrier-evidence">
+                        <strong>Evidencia clave:</strong>
+                        Programas en "ideas innovadoras" vs. "fortalecer negocios existentes". Horarios inflexibles. Requisitos altos. Poca continuidad entre servicios.
+                        
+                        <strong>Barrera identificada:</strong>
+                        Desalineamiento entre oferta existente y realidades de JCP. Existe formación, financiamiento, mentoría. Pero diseñados para "emprendedor promedio", no quien vive vulnerabilidad. Sin perspectiva de etapa. Sin continuidad.
+                        
+                        <strong>Lo que falta:</strong>
+                        Rediseño pensando en JCP. Rutas diferenciadas por etapa. Flexibilidad. Continuidad.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-note">
+            <p><strong>Síntesis:</strong> No es la ausencia de recursos, actores o programas. Es la fragmentación, invisibilidad y desconexión. La solución es articulación, no creación de nuevos programas.</p>
+        </div>
+    </div>
+    
+    <script>
+        function toggleCard(event) {
+            event.stopPropagation();
+            const card = event.currentTarget;
+            card.classList.toggle('expanded');
+        }
+        
+        function toggleSection(element) {
+            const grid = element.nextElementSibling;
+            grid.classList.toggle('collapsed');
+        }
+    </script>
+</body>
+</html>
